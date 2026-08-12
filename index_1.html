@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Label Lens — 원재료 분석기 | 포트폴리오 프로젝트</title>
+<meta name="description" content="긴 원재료명을 사진이나 텍스트로 붙여넣으면 영양성분, 알레르기 유발 성분, 주의해야 할 화학 첨가물을 AI가 분석해주는 프로젝트">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<style>
+  :root{
+    --paper:#F2F4EE;
+    --paper-raised:#FBFCF9;
+    --ink:#16201C;
+    --ink-soft:#4B564E;
+    --ink-faint:#8A9389;
+    --line:#CBD2C5;
+    --alert:#B23A2E;
+    --alert-bg:#F6E3E0;
+    --caution:#95630D;
+    --caution-bg:#F5E9D2;
+    --safe:#2B6E58;
+    --safe-bg:#E1EEE8;
+    --max-w:920px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;}
+  }
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Pretendard","IBM Plex Mono",-apple-system,sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{max-width:var(--max-w);margin:0 auto;padding:0 24px;}
+
+  .mono{font-family:"IBM Plex Mono",monospace;}
+
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{content:"[";color:var(--ink-faint);}
+  .eyebrow::after{content:"]";color:var(--ink-faint);}
+
+  a{color:inherit;}
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    padding:20px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;}
+  .brand{
+    font-family:"IBM Plex Mono",monospace;
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:0.02em;
+  }
+  .brand span{color:var(--safe);}
+  .topbar nav{display:flex;gap:20px;font-size:13px;font-family:"IBM Plex Mono",monospace;}
+  .topbar nav a{text-decoration:none;color:var(--ink-soft);border-bottom:1px solid transparent;padding-bottom:2px;transition:border-color .15s;}
+  .topbar nav a:hover{border-color:var(--ink-soft);}
+
+  /* ---------- hero ---------- */
+  .hero{padding:64px 0 40px;}
+  .hero-in{
+    animation:riseIn .6s ease both;
+  }
+  .hero-in:nth-child(2){animation-delay:.06s;}
+  .hero-in:nth-child(3){animation-delay:.12s;}
+  @keyframes riseIn{
+    from{opacity:0;transform:translateY(10px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  h1.title{
+    font-size:clamp(40px,7vw,72px);
+    line-height:0.98;
+    margin:18px 0 14px;
+    font-weight:800;
+    letter-spacing:-0.02em;
+  }
+  h1.title em{
+    font-style:normal;
+    color:var(--safe);
+  }
+
+  p.tagline{
+    font-size:clamp(16px,2.4vw,20px);
+    color:var(--ink-soft);
+    max-width:560px;
+    margin:0 0 28px;
+  }
+
+  .rule-thick{height:7px;background:var(--ink);margin:0 0 3px;}
+  .rule-thin{height:1px;background:var(--ink);margin:0 0 28px;opacity:.55;}
+
+  .problem-row{
+    display:grid;
+    grid-template-columns:1.3fr 1fr;
+    gap:32px;
+    align-items:start;
+  }
+  @media (max-width:720px){
+    .problem-row{grid-template-columns:1fr;}
+  }
+  .problem-row p{margin:0 0 12px;color:var(--ink-soft);font-size:15px;}
+  .problem-row p strong{color:var(--ink);}
+
+  .badges{display:flex;flex-wrap:wrap;gap:8px;}
+  .badge{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:12px;
+    padding:6px 10px;
+    border:1px solid var(--line);
+    background:var(--paper-raised);
+    white-space:nowrap;
+  }
+
+  /* ---------- section shell ---------- */
+  section{padding:56px 0;}
+  .section-head{margin-bottom:28px;}
+  .section-head h2{
+    font-size:clamp(24px,3.5vw,32px);
+    margin:12px 0 0;
+    font-weight:800;
+    letter-spacing:-0.01em;
+  }
+
+  /* ---------- demo card ---------- */
+  .demo-card{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    padding:28px;
+  }
+  @media (max-width:600px){.demo-card{padding:18px;}}
+
+  .tabs{display:flex;gap:0;border-bottom:2px solid var(--ink);margin-bottom:22px;}
+  .tab-btn{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:13px;
+    letter-spacing:.03em;
+    background:none;
+    border:none;
+    padding:10px 4px;
+    margin-right:24px;
+    cursor:pointer;
+    color:var(--ink-faint);
+    position:relative;
+    top:2px;
+  }
+  .tab-btn.active{color:var(--ink);border-bottom:2px solid var(--ink);}
+  .tab-btn:focus-visible{outline:2px solid var(--safe);outline-offset:3px;}
+
+  .panel{display:none;}
+  .panel.active{display:block;animation:riseIn .35s ease both;}
+
+  textarea#textInput{
+    width:100%;
+    min-height:140px;
+    resize:vertical;
+    padding:14px;
+    border:1px solid var(--line);
+    background:#fff;
+    font-family:"Pretendard",sans-serif;
+    font-size:14.5px;
+    color:var(--ink);
+  }
+  textarea#textInput:focus-visible{outline:2px solid var(--safe);outline-offset:2px;}
+
+  .example-link{
+    background:none;
+    border:none;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:12.5px;
+    color:var(--safe);
+    text-decoration:underline;
+    cursor:pointer;
+    padding:0;
+    margin-top:10px;
+  }
+
+  .dropzone{
+    border:1.5px dashed var(--line);
+    background:#fff;
+    padding:34px 18px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .dropzone.is-drag{border-color:var(--safe);background:var(--safe-bg);}
+  .dropzone:focus-visible{outline:2px solid var(--safe);outline-offset:3px;}
+  .dz-title{margin:0 0 6px;font-weight:600;font-size:15px;}
+  .dz-sub{margin:0;font-size:13px;color:var(--ink-soft);font-family:"IBM Plex Mono",monospace;}
+  .dz-sub kbd{
+    font-family:"IBM Plex Mono",monospace;
+    border:1px solid var(--line);
+    padding:1px 5px;
+    background:var(--paper);
+  }
+  .image-preview{max-width:100%;max-height:260px;display:block;margin:0 auto;}
+
+  .actions-row{display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap;}
+
+  .btn-analyze{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:13.5px;
+    letter-spacing:.03em;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    padding:12px 22px;
+    cursor:pointer;
+    transition:transform .12s, background .15s;
+  }
+  .btn-analyze:hover{background:var(--safe);}
+  .btn-analyze:active{transform:translateY(1px);}
+  .btn-analyze:disabled{background:var(--ink-faint);cursor:not-allowed;}
+  .btn-analyze:focus-visible{outline:2px solid var(--safe);outline-offset:3px;}
+
+  .btn-reset{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:12.5px;
+    background:none;
+    border:1px solid var(--line);
+    padding:11px 16px;
+    cursor:pointer;
+    color:var(--ink-soft);
+  }
+  .btn-reset:hover{border-color:var(--ink-soft);}
+
+  .status-row{margin-top:16px;font-family:"IBM Plex Mono",monospace;font-size:13px;}
+  .loading{display:none;align-items:center;gap:10px;color:var(--ink-soft);}
+  .loading.show{display:flex;}
+  .dot{width:6px;height:6px;background:var(--safe);border-radius:50%;animation:blink 1.1s infinite ease-in-out;}
+  .dot:nth-child(2){animation-delay:.15s;}
+  .dot:nth-child(3){animation-delay:.3s;}
+  @keyframes blink{0%,80%,100%{opacity:.2;}40%{opacity:1;}}
+
+  .error-msg{display:none;color:var(--alert);background:var(--alert-bg);padding:12px 14px;font-size:13.5px;border-left:3px solid var(--alert);}
+  .error-msg.show{display:block;}
+
+  /* ---------- results ---------- */
+  .result{display:none;margin-top:32px;border-top:2px solid var(--ink);padding-top:26px;}
+  .result.show{display:block;animation:riseIn .4s ease both;}
+
+  .result-product{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--ink-soft);margin-bottom:6px;}
+  .result-summary{font-size:15.5px;margin:0 0 30px;padding:14px 16px;background:var(--paper);border:1px solid var(--line);}
+
+  .result-block{margin-bottom:30px;}
+  .result-block h3{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:13px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    margin:0 0 14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  table.nutrition{width:100%;border-collapse:collapse;font-size:14px;}
+  table.nutrition caption{display:none;}
+  table.nutrition thead th{
+    text-align:left;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11.5px;
+    letter-spacing:.05em;
+    color:var(--ink-faint);
+    border-bottom:3px solid var(--ink);
+    padding:0 0 8px;
+    text-transform:uppercase;
+  }
+  table.nutrition td{
+    padding:9px 0;
+    border-bottom:1px dotted var(--line);
+  }
+  table.nutrition td:last-child{text-align:right;font-family:"IBM Plex Mono",monospace;font-weight:600;}
+
+  .chip-list{display:flex;flex-direction:column;gap:10px;}
+  .chip{
+    display:flex;
+    gap:12px;
+    padding:12px 14px;
+    border:1px solid var(--line);
+    background:#fff;
+    align-items:flex-start;
+  }
+  .chip.alert{border-left:4px solid var(--alert);}
+  .chip.caution{border-left:4px solid var(--caution);}
+  .chip-mark{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:13px;flex-shrink:0;}
+  .chip.alert .chip-mark{color:var(--alert);}
+  .chip.caution .chip-mark{color:var(--caution);}
+  .chip-body b{display:block;font-size:14.5px;margin-bottom:2px;}
+  .chip-body .cat{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-faint);text-transform:uppercase;margin-left:6px;}
+  .chip-body p{margin:2px 0 0;font-size:13.5px;color:var(--ink-soft);}
+
+  .empty-note{font-size:13.5px;color:var(--ink-faint);font-style:normal;}
+
+  .disclaimer{margin-top:26px;font-size:12px;color:var(--ink-faint);border-top:1px solid var(--line);padding-top:14px;}
+
+  /* ---------- why / how ---------- */
+  .why-grid{display:grid;grid-template-columns:1fr 1fr;gap:36px;}
+  @media (max-width:720px){.why-grid{grid-template-columns:1fr;}}
+  .why-grid p{color:var(--ink-soft);font-size:15px;margin:0 0 14px;}
+  .why-grid p strong{color:var(--ink);}
+
+  .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:step;}
+  @media (max-width:720px){.steps{grid-template-columns:1fr;}}
+  .steps li{
+    counter-increment:step;
+    border:1px solid var(--line);
+    background:var(--paper-raised);
+    padding:20px;
+    position:relative;
+  }
+  .steps li::before{
+    content:counter(step,decimal-leading-zero);
+    font-family:"IBM Plex Mono",monospace;
+    font-size:12px;
+    color:var(--ink-faint);
+    display:block;
+    margin-bottom:10px;
+  }
+  .steps li h4{margin:0 0 8px;font-size:15.5px;}
+  .steps li p{margin:0;font-size:13.5px;color:var(--ink-soft);}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--line);padding:36px 0 48px;}
+  footer .wrap{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;}
+  .foot-left{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink-soft);}
+  .foot-left .name-line{font-size:14px;color:var(--ink);margin-bottom:4px;font-weight:600;}
+  .foot-tech{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--ink-faint);text-align:right;line-height:1.7;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">LABEL<span>·</span>LENS</div>
+    <nav>
+      <a href="#demo">데모</a>
+      <a href="#why">문제의식</a>
+      <a href="#how">작동 원리</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-in eyebrow">PORTFOLIO PROJECT · AI INGREDIENT ANALYSIS ENGINE</div>
+    <h1 class="title hero-in">긴 원재료명,<br>이제 <em>3초</em>면 읽힙니다.</h1>
+    <p class="tagline hero-in">사진 한 장 또는 텍스트 붙여넣기만으로 — 영양성분, 알레르기 유발 성분, 주의해야 할 화학 첨가물까지 AI가 정리해 드려요.</p>
+
+    <div class="rule-thick"></div>
+    <div class="rule-thin"></div>
+
+    <div class="problem-row">
+      <div>
+        <p><strong>문제.</strong> 식품 뒷면의 원재료명은 몇 줄씩 이어지고, 낯선 화학 성분명과 알레르기 표시가 뒤섞여 있어 한눈에 파악하기 어렵습니다.</p>
+        <p><strong>해결.</strong> 라벨을 촬영하거나 텍스트를 붙여넣으면, Claude의 비전·언어 모델이 성분을 읽고 <strong>영양정보 · 알레르기 · 주의 화학성분</strong> 세 갈래로 정리해 보여줍니다.</p>
+      </div>
+      <div class="badges">
+        <span class="badge">Claude Sonnet 4.6 (Vision)</span>
+        <span class="badge">JavaScript / Fetch API</span>
+        <span class="badge">HTML · CSS 단일 파일</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo" id="demo">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">TRY IT</div>
+      <h2>직접 분석해보기</h2>
+    </div>
+
+    <div class="demo-card">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" id="tabTextBtn" role="tab" aria-selected="true">텍스트로 분석</button>
+        <button class="tab-btn" id="tabImageBtn" role="tab" aria-selected="false">사진으로 분석</button>
+      </div>
+
+      <div class="panel active" id="panelText">
+        <textarea id="textInput" placeholder="식품 뒷면의 원재료명을 그대로 붙여넣어 보세요.
+예) 밀가루, 팜유, 설탕, 정제소금, 카제인나트륨, 타르트라진..."></textarea>
+        <button class="example-link" id="fillExampleBtn" type="button">예시 원재료명 붙여넣기 →</button>
+      </div>
+
+      <div class="panel" id="panelImage">
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="원재료 라벨 이미지 업로드">
+          <input type="file" id="fileInput" accept="image/*" hidden>
+          <div id="dropzoneContent">
+            <p class="dz-title">라벨 사진을 여기로 끌어다 놓거나 클릭해서 업로드</p>
+            <p class="dz-sub">또는 이미지를 복사한 뒤 이 영역에서 <kbd>Ctrl</kbd>+<kbd>V</kbd></p>
+          </div>
+          <img id="imagePreview" class="image-preview" hidden alt="업로드된 원재료 라벨 이미지 미리보기">
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn-analyze" id="analyzeBtn">원재료 분석하기</button>
+        <button class="btn-reset" id="resetBtn" type="button">초기화</button>
+      </div>
+
+      <div class="status-row">
+        <div class="loading" id="loadingIndicator">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          성분을 읽고 있어요...
+        </div>
+        <div class="error-msg" id="errorMsg"></div>
+      </div>
+
+      <div class="result" id="resultBox">
+        <div class="result-product" id="resultProduct"></div>
+        <p class="result-summary" id="resultSummary"></p>
+
+        <div class="result-block">
+          <h3>영양정보</h3>
+          <div id="nutritionWrap"></div>
+        </div>
+
+        <div class="result-block">
+          <h3>⚠ 알레르기 유발 성분</h3>
+          <div id="allergenWrap" class="chip-list"></div>
+        </div>
+
+        <div class="result-block">
+          <h3>⚠ 주의가 필요한 화학·첨가물 성분</h3>
+          <div id="cautionWrap" class="chip-list"></div>
+        </div>
+
+        <div class="disclaimer">
+          이 결과는 AI가 입력된 정보를 바탕으로 생성한 참고 자료이며, 의학적 진단이나 전문가 상담을 대체하지 않습니다. 정확한 정보는 제품 포장지 및 제조사 안내를 확인해 주세요.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">WHY I BUILT THIS</div>
+      <h2>왜 이 프로젝트를 만들었나</h2>
+    </div>
+    <div class="why-grid">
+      <p>마트에서 식품을 고를 때마다 뒷면 원재료명을 읽으려 했지만, 열 줄 가까이 이어지는 화학 성분명 앞에서 매번 포기하곤 했습니다. <strong>정보는 분명히 라벨에 적혀 있는데, 정작 그 정보를 이해하는 데는 별도의 지식이 필요했습니다.</strong></p>
+      <p>그 간극을 AI로 메워보고 싶었습니다. 사진 한 장이면 사람이 하기 번거로운 대조 작업 — 성분명 하나하나를 알레르기·첨가물 데이터베이스와 비교하는 일 — 을 대신 해줄 수 있다고 생각했고, 이를 직접 코드로 구현하며 <strong>문제 해결에 AI를 도구로 활용하는 경험</strong>을 쌓고 싶었습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">HOW IT WORKS</div>
+      <h2>작동 원리</h2>
+    </div>
+    <ol class="steps">
+      <li>
+        <h4>입력받기</h4>
+        <p>사용자가 원재료명 텍스트를 붙여넣거나, 라벨 사진을 업로드·붙여넣기 합니다. 이미지는 브라우저에서 Base64로 변환됩니다.</p>
+      </li>
+      <li>
+        <h4>AI가 성분 해석</h4>
+        <p>Claude Sonnet 4.6에 이미지 또는 텍스트를 전달하고, 영양정보·알레르기·주의 성분을 구조화된 JSON 형식으로만 응답하도록 지시합니다.</p>
+      </li>
+      <li>
+        <h4>결과 시각화</h4>
+        <p>받은 JSON을 파싱해 영양정보 표, 알레르기 배지, 주의 성분 카드로 화면에 렌더링합니다. 별도 서버 없이 브라우저에서 전 과정이 처리됩니다.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-left">
+      <div class="name-line">[이름을 입력하세요] · 반도체공학 전공 · 취업준비생 포트폴리오</div>
+      <div>Label Lens — 개인 학습 프로젝트, 2026</div>
+    </div>
+    <div class="foot-tech">
+      MODEL: claude-sonnet-4-6<br>
+      STACK: HTML / CSS / VANILLA JS<br>
+      NOTE: 이 데모는 Claude 아티팩트 환경에서 API 호출이 프록시됩니다
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- 상태 저장 ----------
+  // activeTab: 지금 어떤 입력 방식을 쓰고 있는지 ("text" 또는 "image")
+  // imageData: 업로드한 이미지를 분석에 쓸 수 있도록 base64로 저장해두는 곳
+  var state = {
+    activeTab: "text",
+    imageData: null // { base64: "...", mediaType: "image/png" }
+  };
+
+  var tabTextBtn = document.getElementById("tabTextBtn");
+  var tabImageBtn = document.getElementById("tabImageBtn");
+  var panelText = document.getElementById("panelText");
+  var panelImage = document.getElementById("panelImage");
+  var textInput = document.getElementById("textInput");
+  var fillExampleBtn = document.getElementById("fillExampleBtn");
+
+  var dropzone = document.getElementById("dropzone");
+  var fileInput = document.getElementById("fileInput");
+  var dropzoneContent = document.getElementById("dropzoneContent");
+  var imagePreview = document.getElementById("imagePreview");
+
+  var analyzeBtn = document.getElementById("analyzeBtn");
+  var resetBtn = document.getElementById("resetBtn");
+  var loadingIndicator = document.getElementById("loadingIndicator");
+  var errorMsg = document.getElementById("errorMsg");
+  var resultBox = document.getElementById("resultBox");
+
+  var EXAMPLE_TEXT = "밀가루, 팜유, 백설탕, 정제소금, 물엿, 카제인나트륨, 인산나트륨, D-소르비톨, 합성착향료(바닐라향), 타르트라진, 아스파탐(감미료), 대두레시틴(유화제), 산도조절제. 본 제품은 밀, 대두, 우유, 땅콩을 사용한 제품과 같은 시설에서 제조하고 있습니다.";
+
+  // ---------- 탭 전환 ----------
+  function setActiveTab(tab) {
+    state.activeTab = tab;
+    var isText = tab === "text";
+    tabTextBtn.classList.toggle("active", isText);
+    tabImageBtn.classList.toggle("active", !isText);
+    tabTextBtn.setAttribute("aria-selected", String(isText));
+    tabImageBtn.setAttribute("aria-selected", String(!isText));
+    panelText.classList.toggle("active", isText);
+    panelImage.classList.toggle("active", !isText);
+    hideError();
+  }
+  tabTextBtn.addEventListener("click", function () { setActiveTab("text"); });
+  tabImageBtn.addEventListener("click", function () { setActiveTab("image"); });
+
+  fillExampleBtn.addEventListener("click", function () {
+    textInput.value = EXAMPLE_TEXT;
+    textInput.focus();
+  });
+
+  // ---------- 이미지 업로드 (클릭 / 드래그 / 붙여넣기) ----------
+  dropzone.addEventListener("click", function () { fileInput.click(); });
+  dropzone.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+  });
+
+  fileInput.addEventListener("change", function (e) {
+    if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
+  });
+
+  ["dragover", "dragenter"].forEach(function (evt) {
+    dropzone.addEventListener(evt, function (e) {
+      e.preventDefault();
+      dropzone.classList.add("is-drag");
+    });
+  });
+  ["dragleave", "dragend"].forEach(function (evt) {
+    dropzone.addEventListener(evt, function () { dropzone.classList.remove("is-drag"); });
+  });
+  dropzone.addEventListener("drop", function (e) {
+    e.preventDefault();
+    dropzone.classList.remove("is-drag");
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleImageFile(e.dataTransfer.files[0]);
+  });
+
+  // 이미지 탭이 활성화된 상태에서 Ctrl+V로 붙여넣으면 클립보드 이미지를 사용
+  document.addEventListener("paste", function (e) {
+    if (state.activeTab !== "image") return;
+    var items = (e.clipboardData || window.clipboardData).items;
+    if (!items) return;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].type.indexOf("image") !== -1) {
+        var blob = items[i].getAsFile();
+        if (blob) handleImageFile(blob);
+        e.preventDefault();
+        break;
+      }
+    }
+  });
+
+  function handleImageFile(file) {
+    if (!file.type || file.type.indexOf("image") === -1) {
+      showError("이미지 파일만 업로드할 수 있어요.");
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      // result 형식: "data:image/png;base64,AAAA..." → 콤마 뒤 base64 부분만 추출
+      var dataUrl = reader.result;
+      var base64 = dataUrl.split(",")[1];
+      state.imageData = { base64: base64, mediaType: file.type };
+      imagePreview.src = dataUrl;
+      imagePreview.hidden = false;
+      dropzoneContent.style.display = "none";
+      hideError();
+    };
+    reader.onerror = function () { showError("이미지를 읽는 데 실패했어요. 다른 파일로 시도해 주세요."); };
+    reader.readAsDataURL(file);
+  }
+
+  // ---------- 분석 실행 ----------
+  analyzeBtn.addEventListener("click", runAnalysis);
+
+  resetBtn.addEventListener("click", function () {
+    textInput.value = "";
+    state.imageData = null;
+    imagePreview.hidden = true;
+    imagePreview.src = "";
+    dropzoneContent.style.display = "";
+    hideError();
+    hideResult();
+  });
+
+  function runAnalysis() {
+    hideError();
+    hideResult();
+
+    var messageContent;
+    if (state.activeTab === "text") {
+      var text = textInput.value.trim();
+      if (!text) { showError("먼저 원재료명 텍스트를 입력하거나 붙여넣어 주세요."); return; }
+      messageContent = [
+        { type: "text", text: "다음은 식품 뒷면에 적힌 원재료명입니다. 분석해줘:\n\n" + text }
+      ];
+    } else {
+      if (!state.imageData) { showError("먼저 원재료 라벨 이미지를 업로드해 주세요."); return; }
+      messageContent = [
+        { type: "image", source: { type: "base64", media_type: state.imageData.mediaType, data: state.imageData.base64 } },
+        { type: "text", text: "이 이미지 속 식품 라벨의 원재료명을 읽고 분석해줘." }
+      ];
+    }
+
+    setLoading(true);
+
+    var systemPrompt = [
+      "당신은 식품 원재료명을 분석해 소비자에게 설명해주는 전문가입니다.",
+      "주어진 원재료 정보를 분석한 뒤, 아래 JSON 스키마 형식으로만 응답하세요. 마크다운 코드블록이나 다른 설명 문장 없이 순수 JSON 객체 하나만 반환하세요.",
+      "",
+      "{",
+      '  "product_name": "제품명을 추정할 수 있으면 문자열, 없으면 null",',
+      '  "nutrition_facts": [ { "name": "항목명 (예: 나트륨, 당류, 포화지방)", "amount": "함량 또는 \'표시 없음\'" } ],',
+      '  "allergens": [ { "name": "알레르기 유발 성분명", "note": "왜 주의해야 하는지 한 줄 설명" } ],',
+      '  "caution_ingredients": [ { "name": "성분명", "category": "예: 인공감미료, 보존료, 착색료, 발색제 등", "note": "왜 주의가 필요한지 한 줄 설명" } ],',
+      '  "summary": "전체 내용을 요약하는 2~3문장",',
+      '  "error": "분석이 불가능한 경우에만 이유를 문자열로, 그 외에는 null"',
+      "}",
+      "",
+      "규칙:",
+      "- 반드시 한국어로 작성하세요.",
+      "- 각 리스트는 실제로 근거가 있는 항목만 최대 8개까지 포함하고, 근거가 없으면 빈 배열([])로 두세요.",
+      "- 이미지에 원재료 정보가 보이지 않거나 텍스트가 원재료명이 아니라면 error 필드에 이유를 적고 나머지는 빈 값으로 두세요.",
+      "- 각 note는 간결하게 한 문장으로 작성하세요."
+    ].join("\n");
+
+    fetch("/api/proxy", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        system: systemPrompt,
+        messages: [{ role: "user", content: messageContent }]
+      })
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error("네트워크 응답이 올바르지 않습니다 (" + res.status + ")");
+        return res.json();
+      })
+      .then(function (data) {
+        var textBlock = (data.content || []).filter(function (b) { return b.type === "text"; })[0];
+        var raw = textBlock ? textBlock.text : "";
+        var clean = raw.replace(/```json|```/g, "").trim();
+        var result = JSON.parse(clean);
+
+        if (result.error) {
+          showError(result.error);
+          return;
+        }
+        renderResult(result);
+      })
+      .catch(function (err) {
+        console.error(err);
+        showError("분석에 실패했어요. 네트워크 연결을 확인하고 다시 시도해 주세요.");
+      })
+      .finally(function () {
+        setLoading(false);
+      });
+  }
+
+  // ---------- 결과 렌더링 ----------
+  function renderResult(result) {
+    var productEl = document.getElementById("resultProduct");
+    var summaryEl = document.getElementById("resultSummary");
+    var nutritionWrap = document.getElementById("nutritionWrap");
+    var allergenWrap = document.getElementById("allergenWrap");
+    var cautionWrap = document.getElementById("cautionWrap");
+
+    productEl.textContent = result.product_name ? "PRODUCT · " + result.product_name : "";
+    summaryEl.textContent = result.summary || "";
+
+    // 영양정보 표
+    nutritionWrap.innerHTML = "";
+    var facts = result.nutrition_facts || [];
+    if (facts.length === 0) {
+      nutritionWrap.appendChild(makeEmptyNote("표시된 영양정보를 찾지 못했어요."));
+    } else {
+      var table = document.createElement("table");
+      table.className = "nutrition";
+      var thead = document.createElement("thead");
+      thead.innerHTML = "<tr><th>항목</th><th>함량</th></tr>";
+      var tbody = document.createElement("tbody");
+      facts.forEach(function (f) {
+        var tr = document.createElement("tr");
+        var td1 = document.createElement("td");
+        td1.textContent = f.name || "";
+        var td2 = document.createElement("td");
+        td2.textContent = f.amount || "";
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        tbody.appendChild(tr);
+      });
+      table.appendChild(thead);
+      table.appendChild(tbody);
+      nutritionWrap.appendChild(table);
+    }
+
+    // 알레르기 성분
+    allergenWrap.innerHTML = "";
+    var allergens = result.allergens || [];
+    if (allergens.length === 0) {
+      allergenWrap.appendChild(makeEmptyNote("특별히 표시된 알레르기 유발 성분이 없어요."));
+    } else {
+      allergens.forEach(function (a) {
+        allergenWrap.appendChild(makeChip("alert", "!", a.name, null, a.note));
+      });
+    }
+
+    // 주의 화학/첨가물 성분
+    cautionWrap.innerHTML = "";
+    var cautions = result.caution_ingredients || [];
+    if (cautions.length === 0) {
+      cautionWrap.appendChild(makeEmptyNote("특별히 주의가 필요한 첨가물이 발견되지 않았어요."));
+    } else {
+      cautions.forEach(function (c) {
+        cautionWrap.appendChild(makeChip("caution", "·", c.name, c.category, c.note));
+      });
+    }
+
+    resultBox.classList.add("show");
+    resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function makeChip(kind, mark, name, category, note) {
+    var chip = document.createElement("div");
+    chip.className = "chip " + kind;
+
+    var markEl = document.createElement("div");
+    markEl.className = "chip-mark";
+    markEl.textContent = mark;
+
+    var body = document.createElement("div");
+    body.className = "chip-body";
+
+    var b = document.createElement("b");
+    b.textContent = name || "";
+    if (category) {
+      var catSpan = document.createElement("span");
+      catSpan.className = "cat";
+      catSpan.textContent = category;
+      b.appendChild(catSpan);
+    }
+
+    var p = document.createElement("p");
+    p.textContent = note || "";
+
+    body.appendChild(b);
+    body.appendChild(p);
+    chip.appendChild(markEl);
+    chip.appendChild(body);
+    return chip;
+  }
+
+  function makeEmptyNote(text) {
+    var p = document.createElement("p");
+    p.className = "empty-note";
+    p.textContent = text;
+    return p;
+  }
+
+  // ---------- 상태 표시 도우미 ----------
+  function setLoading(isLoading) {
+    loadingIndicator.classList.toggle("show", isLoading);
+    analyzeBtn.disabled = isLoading;
+  }
+  function showError(msg) {
+    errorMsg.textContent = msg;
+    errorMsg.classList.add("show");
+  }
+  function hideError() {
+    errorMsg.textContent = "";
+    errorMsg.classList.remove("show");
+  }
+  function hideResult() {
+    resultBox.classList.remove("show");
+  }
+})();
+</script>
+</body>
+</html>

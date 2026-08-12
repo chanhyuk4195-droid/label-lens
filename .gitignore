@@ -1,0 +1,15 @@
+# 환경 변수
+.env
+.env.local
+.env.*.local
+
+# IDE
+.DS_Store
+.vscode
+.idea
+*.swp
+*.swo
+
+# Node (향후 필요할 때)
+node_modules/
+npm-debug.log
